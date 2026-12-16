@@ -6,14 +6,17 @@
 
    Sections
      1.  Helpers
-     2.  Jalali calendar
-     3.  Data store
-     4.  Small UI pieces (sheet, toast, dialog)
-     5.  Tasks
-     6.  Categories
-     7.  Schedule
-     8.  Notes
-     9.  Shortcuts and start up
+     2.  Settings and language
+     3.  Jalali and Gregorian calendar
+     4.  Data store
+     5.  Small UI pieces (sheet, toast, dialog)
+     6.  Tasks
+     7.  Categories
+     8.  Schedule
+     9.  Notes
+     10. Date picker
+     11. Settings page
+     12. Views, shortcuts and start up
    ========================================================================= */
 
 
@@ -40,15 +43,432 @@ const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 
 
 /* =========================================================================
-   2. Jalali calendar
+   2. Settings and language
+   ========================================================================= */
+
+const SETTINGS_KEY = 'myspace.settings.v1';
+
+const STRINGS = {
+  en: {
+    metaDescription: 'A small personal app for tasks, a weekly schedule and quick notes. Works offline.',
+
+    tasks: 'Tasks',
+    schedule: 'Schedule',
+    notes: 'Notes',
+    settings: 'Settings',
+    settingsSub: 'Make the app fit you',
+    addNew: 'Add new',
+
+    nothingHereYet: 'Nothing here yet',
+    openCount: '{n} open',
+    lateCount: '{n} late',
+    manageCategories: 'Manage categories',
+    quickAdd: 'Quick add a task',
+    searchTasks: 'Search tasks',
+    sortTasks: 'Sort tasks',
+    sortSmart: 'Smart',
+    sortNewest: 'Newest',
+    sortDateAsc: 'Date ↑',
+    sortDateDesc: 'Date ↓',
+    sortPriorityHigh: 'Priority ↓',
+    sortPriorityLow: 'Priority ↑',
+    filterAll: 'All',
+    filterToday: 'Today',
+    filterUpcoming: 'Upcoming',
+    filterOverdue: 'Overdue',
+    filterUrgent: 'Urgent',
+    filterOpen: 'Open',
+    filterDone: 'Done',
+    allLists: 'All lists',
+    noList: 'No list',
+
+    pri0: 'Not important',
+    pri1: 'Low',
+    pri2: 'Medium',
+    pri3: 'High',
+    pri4: 'Urgent',
+
+    overdue: 'Overdue',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+
+    newTask: 'New task',
+    editTask: 'Edit task',
+    title: 'Title',
+    todoTitlePlaceholder: 'What do you need to do?',
+    details: 'Details',
+    optional: 'optional',
+    todoDescPlaceholder: 'Add a note for yourself',
+    priority: 'Priority',
+    dueDate: 'Due date',
+    noDate: 'No date',
+    clearDate: 'Clear date',
+    category: 'Category',
+    save: 'Save',
+    del: 'Delete',
+    cancel: 'Cancel',
+    done: 'Done',
+    close: 'Close',
+    back: 'Back',
+    add: 'Add',
+    undo: 'Undo',
+    areYouSure: 'Are you sure?',
+
+    pleaseWriteTitle: 'Please write a title first.',
+    pleaseWriteName: 'Please write a name first.',
+    couldNotSave: 'Could not save. Your storage may be full.',
+    taskDeleted: 'Task deleted',
+    saved: 'Saved',
+
+    noTasksTitle: 'No tasks yet',
+    noTasksText: 'Add your first task in the box above.',
+    nothingHere: 'Nothing here',
+    noTaskMatch: 'No task matches this filter.',
+    markOpen: 'Mark as open',
+    markDone: 'Mark as done',
+
+    categories: 'Categories',
+    newCategoryName: 'New category name',
+    renameHint: 'Tap a name to rename it.',
+    noCategories: 'No categories yet. Add one above to group your tasks.',
+    deleteCategoryAria: 'Delete category',
+    deleteCategoryTitle: 'Delete category?',
+    deleteCategoryText: '"{name}" will be removed. Its tasks stay, but they will have no list.',
+
+    weekday0: 'Saturday',
+    weekday1: 'Sunday',
+    weekday2: 'Monday',
+    weekday3: 'Tuesday',
+    weekday4: 'Wednesday',
+    weekday5: 'Thursday',
+    weekday6: 'Friday',
+    weekdayShort0: 'Sat',
+    weekdayShort1: 'Sun',
+    weekdayShort2: 'Mon',
+    weekdayShort3: 'Tue',
+    weekdayShort4: 'Wed',
+    weekdayShort5: 'Thu',
+    weekdayShort6: 'Fri',
+
+    weekBtn: 'Week',
+    dayBtn: 'Day',
+    yourWholeWeek: 'Your whole week',
+    freeDay: 'Free day',
+    nothingPlanned: 'Nothing planned',
+    dayFreeText: 'This day is free. Tap + to add an activity.',
+    isFree: '{day} is free',
+    activitiesOn: '{n} activity on {day}',
+    activitiesOnPlural: '{n} activities on {day}',
+
+    newActivity: 'New activity',
+    editActivity: 'Edit activity',
+    activity: 'Activity',
+    activityPlaceholder: 'For example: Math class',
+    repeatsEveryWeekOn: 'Repeats every week on',
+    time: 'Time',
+    from: 'From',
+    to: 'To',
+    type: 'Type',
+    eventDescPlaceholder: 'Room, place, link...',
+    timeClash: 'Time clash',
+    timeRangeTo: 'to',
+    pickAtLeastOneDay: 'Pick at least one day.',
+    endAfterStart: 'The end time must be after the start.',
+    activityDeleted: 'Activity deleted',
+    typeClass: 'Class',
+    typeWork: 'Work',
+    typeStudy: 'Study',
+    typePersonal: 'Personal',
+    typeOther: 'Other',
+
+    searchNotes: 'Search notes',
+    sortNotes: 'Sort notes',
+    sortUpdated: 'Updated',
+    sortTitle: 'Title A-Z',
+    noteCountOne: '{n} note',
+    noteCountMany: '{n} notes',
+    pinnedCount: '{n} pinned',
+    noNotesTitle: 'No notes yet',
+    noNotesText: 'Tap + to write your first note.',
+    noNoteMatch: 'No note matches your search.',
+    untitled: 'Untitled',
+    pinNote: 'Pin note',
+    unpinNote: 'Unpin note',
+    editNote: 'Edit note',
+    newNote: 'New note',
+    note: 'Note',
+    noteTitlePlaceholder: 'Note title',
+    noteContentPlaceholder: 'Write something short and useful...',
+    tags: 'Tags',
+    tagsPlaceholder: 'Separate with commas',
+    noteDeleted: 'Note deleted',
+    pickerNext: 'Next',
+
+    calendar: 'Calendar',
+    calendarDesc: 'Choose how dates are shown',
+    calJalali: 'Persian (Jalali)',
+    calGregorian: 'Gregorian',
+    language: 'Language',
+    languageDesc: 'Choose the language of the app',
+    theme: 'Theme',
+    themeDesc: 'Choose the colors of the app',
+    themeDark: 'Black & red',
+    themeLight: 'White & blue',
+
+    seedWork: 'Work',
+    seedPersonal: 'Personal',
+    seedTodo1: 'Welcome! Tap the circle to finish a task',
+    seedTodo1Desc: 'Tap the card itself to edit it.',
+    seedTodo2: 'Add my own tasks',
+    seedTodo3: 'Try the Schedule tab',
+    seedTodo3Desc: 'Add a weekly class or activity.',
+    seedEvent1: 'Morning study',
+    seedEvent1Desc: 'A small weekly plan',
+    seedEvent2: 'Team call',
+    seedNoteTitle: 'Welcome',
+    seedNoteContent: 'Notes save on their own while you type.',
+    seedTag: 'start'
+  },
+
+  de: {
+    metaDescription: 'Eine kleine persönliche App für Aufgaben, einen Wochenplan und schnelle Notizen. Funktioniert offline.',
+
+    tasks: 'Aufgaben',
+    schedule: 'Zeitplan',
+    notes: 'Notizen',
+    settings: 'Einstellungen',
+    settingsSub: 'Passe die App an dich an',
+    addNew: 'Neu hinzufügen',
+
+    nothingHereYet: 'Noch nichts hier',
+    openCount: '{n} offen',
+    lateCount: '{n} überfällig',
+    manageCategories: 'Kategorien verwalten',
+    quickAdd: 'Aufgabe schnell hinzufügen',
+    searchTasks: 'Aufgaben suchen',
+    sortTasks: 'Aufgaben sortieren',
+    sortSmart: 'Smart',
+    sortNewest: 'Neueste',
+    sortDateAsc: 'Datum ↑',
+    sortDateDesc: 'Datum ↓',
+    sortPriorityHigh: 'Priorität ↓',
+    sortPriorityLow: 'Priorität ↑',
+    filterAll: 'Alle',
+    filterToday: 'Heute',
+    filterUpcoming: 'Demnächst',
+    filterOverdue: 'Überfällig',
+    filterUrgent: 'Dringend',
+    filterOpen: 'Offen',
+    filterDone: 'Erledigt',
+    allLists: 'Alle Listen',
+    noList: 'Keine Liste',
+
+    pri0: 'Nicht wichtig',
+    pri1: 'Niedrig',
+    pri2: 'Mittel',
+    pri3: 'Hoch',
+    pri4: 'Dringend',
+
+    overdue: 'Überfällig',
+    today: 'Heute',
+    tomorrow: 'Morgen',
+
+    newTask: 'Neue Aufgabe',
+    editTask: 'Aufgabe bearbeiten',
+    title: 'Titel',
+    todoTitlePlaceholder: 'Was musst du tun?',
+    details: 'Details',
+    optional: 'optional',
+    todoDescPlaceholder: 'Füge eine Notiz für dich hinzu',
+    priority: 'Priorität',
+    dueDate: 'Fällig am',
+    noDate: 'Kein Datum',
+    clearDate: 'Datum entfernen',
+    category: 'Kategorie',
+    save: 'Speichern',
+    del: 'Löschen',
+    cancel: 'Abbrechen',
+    done: 'Fertig',
+    close: 'Schließen',
+    back: 'Zurück',
+    add: 'Hinzufügen',
+    undo: 'Rückgängig',
+    areYouSure: 'Bist du sicher?',
+
+    pleaseWriteTitle: 'Bitte schreibe zuerst einen Titel.',
+    pleaseWriteName: 'Bitte schreibe zuerst einen Namen.',
+    couldNotSave: 'Speichern nicht möglich. Dein Speicher ist vielleicht voll.',
+    taskDeleted: 'Aufgabe gelöscht',
+    saved: 'Gespeichert',
+
+    noTasksTitle: 'Noch keine Aufgaben',
+    noTasksText: 'Füge deine erste Aufgabe im Feld oben hinzu.',
+    nothingHere: 'Nichts hier',
+    noTaskMatch: 'Keine Aufgabe passt zu diesem Filter.',
+    markOpen: 'Als offen markieren',
+    markDone: 'Als erledigt markieren',
+
+    categories: 'Kategorien',
+    newCategoryName: 'Name der neuen Kategorie',
+    renameHint: 'Tippe auf einen Namen, um ihn umzubenennen.',
+    noCategories: 'Noch keine Kategorien. Füge oben eine hinzu, um deine Aufgaben zu gruppieren.',
+    deleteCategoryAria: 'Kategorie löschen',
+    deleteCategoryTitle: 'Kategorie löschen?',
+    deleteCategoryText: '„{name}“ wird entfernt. Die Aufgaben bleiben, haben aber keine Liste mehr.',
+
+    weekday0: 'Samstag',
+    weekday1: 'Sonntag',
+    weekday2: 'Montag',
+    weekday3: 'Dienstag',
+    weekday4: 'Mittwoch',
+    weekday5: 'Donnerstag',
+    weekday6: 'Freitag',
+    weekdayShort0: 'Sa',
+    weekdayShort1: 'So',
+    weekdayShort2: 'Mo',
+    weekdayShort3: 'Di',
+    weekdayShort4: 'Mi',
+    weekdayShort5: 'Do',
+    weekdayShort6: 'Fr',
+
+    weekBtn: 'Woche',
+    dayBtn: 'Tag',
+    yourWholeWeek: 'Deine ganze Woche',
+    freeDay: 'Freier Tag',
+    nothingPlanned: 'Nichts geplant',
+    dayFreeText: 'Dieser Tag ist frei. Tippe auf +, um eine Aktivität hinzuzufügen.',
+    isFree: '{day} ist frei',
+    activitiesOn: '{n} Aktivität am {day}',
+    activitiesOnPlural: '{n} Aktivitäten am {day}',
+
+    newActivity: 'Neue Aktivität',
+    editActivity: 'Aktivität bearbeiten',
+    activity: 'Aktivität',
+    activityPlaceholder: 'Zum Beispiel: Mathe',
+    repeatsEveryWeekOn: 'Wiederholt sich jede Woche am',
+    time: 'Uhrzeit',
+    from: 'Von',
+    to: 'Bis',
+    type: 'Art',
+    eventDescPlaceholder: 'Raum, Ort, Link ...',
+    timeClash: 'Zeitüberschneidung',
+    timeRangeTo: 'bis',
+    pickAtLeastOneDay: 'Wähle mindestens einen Tag.',
+    endAfterStart: 'Die Endzeit muss nach der Startzeit liegen.',
+    activityDeleted: 'Aktivität gelöscht',
+    typeClass: 'Unterricht',
+    typeWork: 'Arbeit',
+    typeStudy: 'Lernen',
+    typePersonal: 'Persönlich',
+    typeOther: 'Sonstiges',
+
+    searchNotes: 'Notizen suchen',
+    sortNotes: 'Notizen sortieren',
+    sortUpdated: 'Aktualisiert',
+    sortTitle: 'Titel A-Z',
+    noteCountOne: '{n} Notiz',
+    noteCountMany: '{n} Notizen',
+    pinnedCount: '{n} angepinnt',
+    noNotesTitle: 'Noch keine Notizen',
+    noNotesText: 'Tippe auf +, um deine erste Notiz zu schreiben.',
+    noNoteMatch: 'Keine Notiz passt zu deiner Suche.',
+    untitled: 'Ohne Titel',
+    pinNote: 'Notiz anpinnen',
+    unpinNote: 'Notiz lösen',
+    editNote: 'Notiz bearbeiten',
+    newNote: 'Neue Notiz',
+    note: 'Notiz',
+    noteTitlePlaceholder: 'Titel der Notiz',
+    noteContentPlaceholder: 'Schreibe etwas Kurzes und Nützliches ...',
+    tags: 'Tags',
+    tagsPlaceholder: 'Mit Kommas trennen',
+    noteDeleted: 'Notiz gelöscht',
+    pickerNext: 'Weiter',
+
+    calendar: 'Kalender',
+    calendarDesc: 'Wähle, wie Daten angezeigt werden',
+    calJalali: 'Persisch (Jalali)',
+    calGregorian: 'Gregorianisch',
+    language: 'Sprache',
+    languageDesc: 'Wähle die Sprache der App',
+    theme: 'Design',
+    themeDesc: 'Wähle die Farben der App',
+    themeDark: 'Schwarz & Rot',
+    themeLight: 'Weiß & Blau',
+
+    seedWork: 'Arbeit',
+    seedPersonal: 'Persönlich',
+    seedTodo1: 'Willkommen! Tippe auf den Kreis, um eine Aufgabe zu erledigen',
+    seedTodo1Desc: 'Tippe auf die Karte selbst, um sie zu bearbeiten.',
+    seedTodo2: 'Eigene Aufgaben hinzufügen',
+    seedTodo3: 'Probier den Zeitplan aus',
+    seedTodo3Desc: 'Füge einen wöchentlichen Unterricht oder eine Aktivität hinzu.',
+    seedEvent1: 'Morgens lernen',
+    seedEvent1Desc: 'Ein kleiner Wochenplan',
+    seedEvent2: 'Team-Anruf',
+    seedNoteTitle: 'Willkommen',
+    seedNoteContent: 'Notizen werden beim Tippen automatisch gespeichert.',
+    seedTag: 'start'
+  }
+};
+
+function loadSettings() {
+  const out = {
+    lang: (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en',
+    calendar: 'jalali',
+    theme: 'dark'
+  };
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return out;
+    const saved = JSON.parse(raw) || {};
+    if (saved.lang === 'de' || saved.lang === 'en') out.lang = saved.lang;
+    if (saved.calendar === 'gregorian' || saved.calendar === 'jalali') out.calendar = saved.calendar;
+    if (saved.theme === 'light' || saved.theme === 'dark') out.theme = saved.theme;
+  } catch (err) {
+    console.warn('Saved settings could not be read.', err);
+  }
+  return out;
+}
+
+let settings = loadSettings();
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (err) {
+    console.warn('Settings could not be saved.', err);
+  }
+}
+
+/** Text in the chosen language. {name} placeholders are filled from vars. */
+function t(key, vars) {
+  const dict = STRINGS[settings.lang] || STRINGS.en;
+  let text = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key]
+    : (Object.prototype.hasOwnProperty.call(STRINGS.en, key) ? STRINGS.en[key] : key);
+  if (vars) {
+    Object.keys(vars).forEach(k => { text = text.split('{' + k + '}').join(String(vars[k])); });
+  }
+  return text;
+}
+
+
+/* =========================================================================
+   3. Jalali and Gregorian calendar
    Dates are kept as "serial day numbers" (days counted from a fixed point),
-   which makes comparing two dates very easy. The UI only ever shows Jalali.
+   which makes comparing two dates very easy. Saved task dates are always
+   stored in the Jalali form "1405/07/13"; the screen shows them in the
+   calendar chosen in Settings.
    ========================================================================= */
 
 const EPOCH = 719528; // days between year 0 and 1970-01-01
 
-const WEEKDAYS       = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const WEEKDAYS_SHORT = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const WEEKDAY_KEYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+
+/** Weekday index (0 = Saturday) -> full name in the chosen language. */
+const weekdayName = i => t('weekday' + i);
+/** Weekday index (0 = Saturday) -> short name in the chosen language. */
+const weekdayShort = i => t('weekdayShort' + i);
 
 /** Jalali date -> serial day number. */
 function jToSerial(jy, jm, jd) {
@@ -72,6 +492,17 @@ function serialToJalali(serial) {
   return { jy, jm: Math.floor(d / 30) + 7, jd: (d % 30) + 1 };
 }
 
+/** Gregorian date -> serial day number. */
+function gToSerial(gy, gm, gd) {
+  return Math.floor(Date.UTC(gy, gm - 1, gd) / 86400000) + EPOCH;
+}
+
+/** Serial day number -> Gregorian date. */
+function serialToGregorian(serial) {
+  const d = new Date((serial - EPOCH) * 86400000);
+  return { gy: d.getUTCFullYear(), gm: d.getUTCMonth() + 1, gd: d.getUTCDate() };
+}
+
 /** Today, as a serial day number (uses the phone clock). */
 function todaySerial() {
   const n = new Date();
@@ -90,8 +521,15 @@ function jDaysInMonth(jy, jm) {
   return jToSerial(jy + 1, 1, 1) - jToSerial(jy, 1, 1) === 366 ? 30 : 29;
 }
 
+function gDaysInMonth(gy, gm) {
+  return new Date(Date.UTC(gy, gm, 0)).getUTCDate();
+}
+
 /** {jy,jm,jd} -> "1405/07/13" */
 const jStr = j => `${j.jy}/${pad2(j.jm)}/${pad2(j.jd)}`;
+
+/** {gy,gm,gd} -> "2026/12/16" */
+const gStr = g => `${g.gy}/${pad2(g.gm)}/${pad2(g.gd)}`;
 
 /** "1405/07/13" -> serial day number, or null when it is not valid. */
 function jParse(text) {
@@ -102,16 +540,28 @@ function jParse(text) {
   return jToSerial(jy, jm, jd);
 }
 
-/** A saved timestamp -> the Jalali date to show. */
-function timeToJalali(ms) {
+/** A serial day -> date text in the calendar chosen in Settings. */
+function fmtSerial(serial) {
+  return settings.calendar === 'gregorian'
+    ? gStr(serialToGregorian(serial))
+    : jStr(serialToJalali(serial));
+}
+
+/** A saved task date (always Jalali text) -> date text for the screen. */
+function fmtStored(value) {
+  const serial = jParse(value);
+  return serial === null ? '' : fmtSerial(serial);
+}
+
+/** A saved timestamp -> serial day number. */
+function timeToSerial(ms) {
   const d = new Date(Number(ms) || Date.now());
-  const serial = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) + EPOCH;
-  return serialToJalali(serial);
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) + EPOCH;
 }
 
 
 /* =========================================================================
-   3. Data store
+   4. Data store
    ========================================================================= */
 
 const STORAGE_KEY = 'myspace.data.v1';
@@ -139,48 +589,48 @@ function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (err) {
-    toast('Could not save. Your storage may be full.');
+    toast(t('couldNotSave'));
   }
 }
 
 /** A few friendly items the first time the app is opened. */
 function seedData() {
-  const t = todaySerial();
-  const day = n => jStr(serialToJalali(t + n));
+  const t0 = todaySerial();
+  const day = n => jStr(serialToJalali(t0 + n));
 
-  const work = { id: uid(), name: 'Work' };
-  const home = { id: uid(), name: 'Personal' };
+  const work = { id: uid(), name: t('seedWork') };
+  const home = { id: uid(), name: t('seedPersonal') };
   const now = Date.now();
 
   return {
     categories: [work, home],
     todos: [
-      { id: uid(), title: 'Welcome! Tap the circle to finish a task',
-        desc: 'Tap the card itself to edit it.', priority: 2, date: day(0),
+      { id: uid(), title: t('seedTodo1'),
+        desc: t('seedTodo1Desc'), priority: 2, date: day(0),
         categoryId: home.id, done: false, createdAt: now },
-      { id: uid(), title: 'Add my own tasks',
+      { id: uid(), title: t('seedTodo2'),
         desc: '', priority: 3, date: day(1),
         categoryId: work.id, done: false, createdAt: now - 1 },
-      { id: uid(), title: 'Try the Schedule tab',
-        desc: 'Add a weekly class or activity.', priority: 1, date: '',
+      { id: uid(), title: t('seedTodo3'),
+        desc: t('seedTodo3Desc'), priority: 1, date: '',
         categoryId: '', done: false, createdAt: now - 2 }
     ],
     events: [
-      { id: uid(), title: 'Morning study', desc: 'A small weekly plan',
+      { id: uid(), title: t('seedEvent1'), desc: t('seedEvent1Desc'),
         days: [0, 2], start: '09:00', end: '10:30', type: 'study' },
-      { id: uid(), title: 'Team call', desc: '',
+      { id: uid(), title: t('seedEvent2'), desc: '',
         days: [1], start: '11:00', end: '12:00', type: 'work' }
     ],
     notes: [
-      { id: uid(), title: 'Welcome', content: 'Notes save on their own while you type.',
-        tags: ['start'], pinned: true, createdAt: now, updatedAt: now }
+      { id: uid(), title: t('seedNoteTitle'), content: t('seedNoteContent'),
+        tags: [t('seedTag')], pinned: true, createdAt: now, updatedAt: now }
     ]
   };
 }
 
 
 /* =========================================================================
-   4. Small UI pieces
+   5. Small UI pieces
    ========================================================================= */
 
 const ui = {
@@ -250,7 +700,7 @@ let dialogAnswer = null;
 function confirmDialog(title, text, okLabel) {
   $('#dialog-title').textContent = title;
   $('#dialog-text').textContent = text;
-  $('#dialog-ok').textContent = okLabel || 'Delete';
+  $('#dialog-ok').textContent = okLabel || t('del');
   $('#dialog-wrap').classList.add('is-open');
   return new Promise(resolve => { dialogAnswer = resolve; });
 }
@@ -281,51 +731,50 @@ const ICONS = {
   trash: '<svg class="ic sm" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M6.5 7l.8 12.1A2 2 0 0 0 9.3 21h5.4a2 2 0 0 0 2-1.9L17.5 7"/></svg>'
 };
 
-
 /* =========================================================================
-   5. Tasks
+   6. Tasks
    ========================================================================= */
 
 const PRIORITIES = [
-  { id: 0, name: 'Not important', color: '#55555f' },
-  { id: 1, name: 'Low',           color: '#8a8a96' },
-  { id: 2, name: 'Medium',        color: '#d9d9e2' },
-  { id: 3, name: 'High',          color: '#ff6a7a' },
-  { id: 4, name: 'Urgent',        color: '#ff2e42' }
+  { id: 0, nameKey: 'pri0', color: 'var(--pri-0)' },
+  { id: 1, nameKey: 'pri1', color: 'var(--pri-1)' },
+  { id: 2, nameKey: 'pri2', color: 'var(--pri-2)' },
+  { id: 3, nameKey: 'pri3', color: 'var(--pri-3)' },
+  { id: 4, nameKey: 'pri4', color: 'var(--pri-4)' }
 ];
 
 const TODO_FILTERS = [
-  { id: 'all',      name: 'All' },
-  { id: 'today',    name: 'Today' },
-  { id: 'upcoming', name: 'Upcoming' },
-  { id: 'overdue',  name: 'Overdue' },
-  { id: 'urgent',   name: 'Urgent' },
-  { id: 'open',     name: 'Open' },
-  { id: 'done',     name: 'Done' }
+  { id: 'all',      nameKey: 'filterAll' },
+  { id: 'today',    nameKey: 'filterToday' },
+  { id: 'upcoming', nameKey: 'filterUpcoming' },
+  { id: 'overdue',  nameKey: 'filterOverdue' },
+  { id: 'urgent',   nameKey: 'filterUrgent' },
+  { id: 'open',     nameKey: 'filterOpen' },
+  { id: 'done',     nameKey: 'filterDone' }
 ];
 
 let todoDraft = { id: null, date: '', categoryId: '', priority: 2 };
 let lastToggled = null;
 
 const priorityOf = id => PRIORITIES[id] || PRIORITIES[2];
-const priorityValue = t => (PRIORITIES[t.priority] ? t.priority : 2);
+const priorityValue = todo => (PRIORITIES[todo.priority] ? todo.priority : 2);
 const categoryName = id => (state.categories.find(c => c.id === id) || {}).name || '';
 /** The task date as a number, or null when it has no valid date. */
-const dateSerial = t => (t.date ? jParse(t.date) : null);
+const dateSerial = todo => (todo.date ? jParse(todo.date) : null);
 
-/** Short label for a task date. */
+/** Short label for a task date, in the calendar chosen in Settings. */
 function datePill(todo) {
   const s = jParse(todo.date);
   if (s === null) return '';
 
   const today = todaySerial();
-  const label = jStr(serialToJalali(s));
+  const label = fmtSerial(s);
   let cls = 'pill';
   let text = label;
 
-  if (!todo.done && s < today)      { cls += ' late'; text = `Overdue · ${label}`; }
-  else if (!todo.done && s === today) { cls += ' urgent'; text = 'Today'; }
-  else if (s === today + 1)          { text = 'Tomorrow'; }
+  if (!todo.done && s < today)        { cls += ' late'; text = `${t('overdue')} · ${label}`; }
+  else if (!todo.done && s === today) { cls += ' urgent'; text = t('today'); }
+  else if (s === today + 1)           { text = t('tomorrow'); }
 
   return `<span class="${cls}">${esc(text)}</span>`;
 }
@@ -337,28 +786,28 @@ function visibleTodos() {
   let list = state.todos.slice();
 
   if (words) {
-    list = list.filter(t => ((t.title || '') + ' ' + (t.desc || '')).toLowerCase().includes(words));
+    list = list.filter(todo => ((todo.title || '') + ' ' + (todo.desc || '')).toLowerCase().includes(words));
   }
 
   switch (ui.todoFilter) {
     case 'today':
-      list = list.filter(t => dateSerial(t) === today && !t.done); break;
+      list = list.filter(todo => dateSerial(todo) === today && !todo.done); break;
     case 'upcoming':
-      list = list.filter(t => { const s = dateSerial(t); return s !== null && s > today && !t.done; }); break;
+      list = list.filter(todo => { const s = dateSerial(todo); return s !== null && s > today && !todo.done; }); break;
     case 'overdue':
-      list = list.filter(t => { const s = dateSerial(t); return s !== null && s < today && !t.done; }); break;
+      list = list.filter(todo => { const s = dateSerial(todo); return s !== null && s < today && !todo.done; }); break;
     case 'urgent':
-      list = list.filter(t => priorityValue(t) === 4 && !t.done); break;
+      list = list.filter(todo => priorityValue(todo) === 4 && !todo.done); break;
     case 'open':
-      list = list.filter(t => !t.done); break;
+      list = list.filter(todo => !todo.done); break;
     case 'done':
-      list = list.filter(t => t.done); break;
+      list = list.filter(todo => todo.done); break;
   }
 
   if (ui.todoCategory === 'none') {
-    list = list.filter(t => !categoryName(t.categoryId));
+    list = list.filter(todo => !categoryName(todo.categoryId));
   } else if (ui.todoCategory !== 'all') {
-    list = list.filter(t => t.categoryId === ui.todoCategory);
+    list = list.filter(todo => todo.categoryId === ui.todoCategory);
   }
 
   const compare = {
@@ -380,16 +829,16 @@ function visibleTodos() {
 
 function renderTodoFilters() {
   let html = TODO_FILTERS.map(f =>
-    `<button class="chip ${ui.todoFilter === f.id ? 'is-active' : ''}" data-filter="${f.id}">${f.name}</button>`
+    `<button class="chip ${ui.todoFilter === f.id ? 'is-active' : ''}" data-filter="${f.id}">${esc(t(f.nameKey))}</button>`
   ).join('');
 
   if (state.categories.length) {
     html += '<span class="chip-sep"></span>';
-    html += `<button class="chip ${ui.todoCategory === 'all' ? 'is-active' : ''}" data-cat="all">All lists</button>`;
+    html += `<button class="chip ${ui.todoCategory === 'all' ? 'is-active' : ''}" data-cat="all">${esc(t('allLists'))}</button>`;
     html += state.categories.map(c =>
       `<button class="chip ${ui.todoCategory === c.id ? 'is-active' : ''}" data-cat="${c.id}"># ${esc(c.name)}</button>`
     ).join('');
-    html += `<button class="chip ${ui.todoCategory === 'none' ? 'is-active' : ''}" data-cat="none"># No list</button>`;
+    html += `<button class="chip ${ui.todoCategory === 'none' ? 'is-active' : ''}" data-cat="none"># ${esc(t('noList'))}</button>`;
   }
 
   $('#todo-filters').innerHTML = html;
@@ -398,36 +847,36 @@ function renderTodoFilters() {
 function renderTodos() {
   const list = visibleTodos();
   const today = todaySerial();
-  const open = state.todos.filter(t => !t.done).length;
-  const late = state.todos.filter(t => !t.done && dateSerial(t) !== null && dateSerial(t) < today).length;
+  const open = state.todos.filter(todo => !todo.done).length;
+  const late = state.todos.filter(todo => !todo.done && dateSerial(todo) !== null && dateSerial(todo) < today).length;
 
   $('#todo-sub').textContent = state.todos.length === 0
-    ? 'Nothing here yet'
-    : `${open} open${late ? ` · ${late} late` : ''}`;
+    ? t('nothingHereYet')
+    : `${t('openCount', { n: open })}${late ? ` · ${t('lateCount', { n: late })}` : ''}`;
 
   renderTodoFilters();
 
   if (!list.length) {
     $('#todo-list').innerHTML = state.todos.length === 0
-      ? emptyState(ICONS.task, 'No tasks yet', 'Add your first task in the box above.')
-      : emptyState(ICONS.task, 'Nothing here', 'No task matches this filter.');
+      ? emptyState(ICONS.task, t('noTasksTitle'), t('noTasksText'))
+      : emptyState(ICONS.task, t('nothingHere'), t('noTaskMatch'));
     return;
   }
 
-  $('#todo-list').innerHTML = list.map(t => {
-    const p = priorityOf(t.priority);
-    const cat = categoryName(t.categoryId);
+  $('#todo-list').innerHTML = list.map(todo => {
+    const p = priorityOf(todo.priority);
+    const cat = categoryName(todo.categoryId);
 
-    return `<div class="todo ${t.done ? 'is-done' : ''}"
-                 data-id="${t.id}" style="--pri:${p.color}">
-      <button class="check ${lastToggled === t.id ? 'pop' : ''}" data-check="${t.id}"
-              aria-label="${t.done ? 'Mark as open' : 'Mark as done'}">${ICONS.check}</button>
+    return `<div class="todo ${todo.done ? 'is-done' : ''}"
+                 data-id="${todo.id}" style="--pri:${p.color}">
+      <button class="check ${lastToggled === todo.id ? 'pop' : ''}" data-check="${todo.id}"
+              aria-label="${esc(t(todo.done ? 'markOpen' : 'markDone'))}">${ICONS.check}</button>
       <div class="todo-body">
-        <div class="todo-title">${esc(t.title)}</div>
-        ${t.desc ? `<div class="todo-desc">${esc(t.desc)}</div>` : ''}
+        <div class="todo-title">${esc(todo.title)}</div>
+        ${todo.desc ? `<div class="todo-desc">${esc(todo.desc)}</div>` : ''}
         <div class="todo-meta">
-          <span class="pill ${['none', 'low', 'medium', 'high', 'urgent'][priorityValue(t)]}">${p.name}</span>
-          ${datePill(t)}
+          <span class="pill ${['none', 'low', 'medium', 'high', 'urgent'][priorityValue(todo)]}">${esc(t(p.nameKey))}</span>
+          ${datePill(todo)}
           ${cat ? `<span class="pill">${esc(cat)}</span>` : ''}
         </div>
       </div>
@@ -438,23 +887,23 @@ function renderTodos() {
 }
 
 function toggleTodo(id) {
-  const t = state.todos.find(x => x.id === id);
-  if (!t) return;
-  t.done = !t.done;
-  t.doneAt = t.done ? Date.now() : null;
-  if (t.done) lastToggled = t.id;
+  const todo = state.todos.find(x => x.id === id);
+  if (!todo) return;
+  todo.done = !todo.done;
+  todo.doneAt = todo.done ? Date.now() : null;
+  if (todo.done) lastToggled = todo.id;
   save();
   renderTodos();
 }
 
 function deleteTodo(id, silent) {
-  const index = state.todos.findIndex(t => t.id === id);
+  const index = state.todos.findIndex(x => x.id === id);
   if (index < 0) return;
   const [removed] = state.todos.splice(index, 1);
   save();
   renderTodos();
   if (!silent) {
-    toast('Task deleted', 'Undo', () => {
+    toast(t('taskDeleted'), t('undo'), () => {
       state.todos.splice(index, 0, removed);
       save();
       renderTodos();
@@ -465,20 +914,20 @@ function deleteTodo(id, silent) {
 /* ------------------------------ task sheet ------------------------------ */
 
 function openTodoSheet(id) {
-  const t = id ? state.todos.find(x => x.id === id) : null;
+  const todo = id ? state.todos.find(x => x.id === id) : null;
 
   todoDraft = {
-    id: t ? t.id : null,
-    date: t ? (t.date || '') : '',
-    categoryId: t ? (t.categoryId || '')
+    id: todo ? todo.id : null,
+    date: todo ? (todo.date || '') : '',
+    categoryId: todo ? (todo.categoryId || '')
       : (ui.todoCategory !== 'all' && ui.todoCategory !== 'none' ? ui.todoCategory : ''),
-    priority: t ? priorityValue(t) : 2
+    priority: todo ? priorityValue(todo) : 2
   };
 
-  $('#sheet-todo-title').textContent = t ? 'Edit task' : 'New task';
-  $('#todo-title').value = t ? t.title : '';
-  $('#todo-desc').value = t ? (t.desc || '') : '';
-  $('#todo-delete').hidden = !t;
+  $('#sheet-todo-title').textContent = t(todo ? 'editTask' : 'newTask');
+  $('#todo-title').value = todo ? todo.title : '';
+  $('#todo-desc').value = todo ? (todo.desc || '') : '';
+  $('#todo-delete').hidden = !todo;
 
   closePicker();
   renderPriorityChips();
@@ -486,17 +935,17 @@ function openTodoSheet(id) {
   updateDateButton();
 
   openSheet('sheet-todo');
-  if (!t) setTimeout(() => $('#todo-title').focus(), 340);
+  if (!todo) setTimeout(() => $('#todo-title').focus(), 340);
 }
 
 function renderPriorityChips() {
   $('#todo-priority').innerHTML = PRIORITIES.map(p =>
-    `<button class="chip ${todoDraft.priority === p.id ? 'is-active' : ''}" data-pri="${p.id}">${p.name}</button>`
+    `<button class="chip ${todoDraft.priority === p.id ? 'is-active' : ''}" data-pri="${p.id}">${esc(t(p.nameKey))}</button>`
   ).join('');
 }
 
 function renderCategoryChips() {
-  const none = `<button class="chip ${!todoDraft.categoryId ? 'is-active' : ''}" data-pick-cat="">No list</button>`;
+  const none = `<button class="chip ${!todoDraft.categoryId ? 'is-active' : ''}" data-pick-cat="">${esc(t('noList'))}</button>`;
   $('#todo-category').innerHTML = none + state.categories.map(c =>
     `<button class="chip ${todoDraft.categoryId === c.id ? 'is-active' : ''}" data-pick-cat="${c.id}">${esc(c.name)}</button>`
   ).join('');
@@ -504,7 +953,7 @@ function renderCategoryChips() {
 
 function updateDateButton() {
   const btn = $('#todo-date-btn');
-  btn.textContent = todoDraft.date || 'No date';
+  btn.textContent = todoDraft.date ? fmtStored(todoDraft.date) : t('noDate');
   btn.classList.toggle('is-empty', !todoDraft.date);
   $('#todo-date-clear').hidden = !todoDraft.date;
 }
@@ -537,7 +986,7 @@ $('#todo-date-clear').addEventListener('click', () => {
 
 $('#todo-save').addEventListener('click', () => {
   const title = $('#todo-title').value.trim();
-  if (!title) { toast('Please write a title first.'); return; }
+  if (!title) { toast(t('pleaseWriteTitle')); return; }
 
   const data = {
     title,
@@ -548,7 +997,7 @@ $('#todo-save').addEventListener('click', () => {
   };
 
   if (todoDraft.id) {
-    const todo = state.todos.find(t => t.id === todoDraft.id);
+    const todo = state.todos.find(x => x.id === todoDraft.id);
     if (todo) Object.assign(todo, data);
   } else {
     state.todos.unshift(Object.assign({ id: uid(), done: false, createdAt: Date.now() }, data));
@@ -610,26 +1059,26 @@ $('#todo-sort').addEventListener('change', e => { ui.todoSort = e.target.value; 
 
 
 /* =========================================================================
-   6. Categories
+   7. Categories
    ========================================================================= */
 
 function renderCategories() {
   if (!state.categories.length) {
-    $('#cat-list').innerHTML = '<p class="hint">No categories yet. Add one above to group your tasks.</p>';
+    $('#cat-list').innerHTML = `<p class="hint">${esc(t('noCategories'))}</p>`;
     return;
   }
 
   $('#cat-list').innerHTML = state.categories.map(c => `
     <div class="cat-row" data-id="${c.id}">
       <input class="cat-input" value="${esc(c.name)}" maxlength="30" data-rename="${c.id}">
-      <button class="icon-btn sm" data-remove="${c.id}" aria-label="Delete category">${ICONS.trash}</button>
+      <button class="icon-btn sm" data-remove="${c.id}" aria-label="${esc(t('deleteCategoryAria'))}">${ICONS.trash}</button>
     </div>`).join('');
 }
 
 function addCategory() {
   const input = $('#cat-new');
   const name = input.value.trim();
-  if (!name) { toast('Please write a name first.'); return; }
+  if (!name) { toast(t('pleaseWriteName')); return; }
 
   state.categories.push({ id: uid(), name });
   input.value = '';
@@ -643,11 +1092,11 @@ async function removeCategory(id) {
   const cat = state.categories.find(c => c.id === id);
   if (!cat) return;
 
-  const ok = await confirmDialog('Delete category?', `"${cat.name}" will be removed. Its tasks stay, but they will have no list.`, 'Delete');
+  const ok = await confirmDialog(t('deleteCategoryTitle'), t('deleteCategoryText', { name: cat.name }), t('del'));
   if (!ok) return;
 
   state.categories = state.categories.filter(c => c.id !== id);
-  state.todos.forEach(t => { if (t.categoryId === id) t.categoryId = ''; });
+  state.todos.forEach(todo => { if (todo.categoryId === id) todo.categoryId = ''; });
   if (ui.todoCategory === id) ui.todoCategory = 'all';
 
   save();
@@ -686,20 +1135,20 @@ $('#btn-categories').addEventListener('click', () => {
 
 
 /* =========================================================================
-   7. Schedule  (weekly, repeating)
+   8. Schedule  (weekly, repeating)
    ========================================================================= */
 
 const EVENT_TYPES = [
-  { id: 'class',    name: 'Class',    color: '#ff2e42' },
-  { id: 'work',     name: 'Work',     color: '#f0f0f4' },
-  { id: 'study',    name: 'Study',    color: '#ff6a7a' },
-  { id: 'personal', name: 'Personal', color: '#8b8b9c' },
-  { id: 'other',    name: 'Other',    color: '#4a4a58' }
+  { id: 'class',    nameKey: 'typeClass',    color: 'var(--type-class)' },
+  { id: 'work',     nameKey: 'typeWork',     color: 'var(--type-work)' },
+  { id: 'study',    nameKey: 'typeStudy',    color: 'var(--type-study)' },
+  { id: 'personal', nameKey: 'typePersonal', color: 'var(--type-personal)' },
+  { id: 'other',    nameKey: 'typeOther',    color: 'var(--type-other)' }
 ];
 
 let eventDraft = { id: null, days: [], type: 'class' };
 
-const typeOf = id => EVENT_TYPES.find(t => t.id === id) || EVENT_TYPES[4];
+const typeOf = id => EVENT_TYPES.find(tp => tp.id === id) || EVENT_TYPES[4];
 
 /** "09:30" -> 570 minutes, easy to compare. */
 const minutes = time => {
@@ -727,18 +1176,19 @@ function clashIds(list) {
 
 function eventCard(ev, clashes) {
   const type = typeOf(ev.type);
+  const typeName = t(type.nameKey);
   return `<div class="card event" data-id="${ev.id}" style="--accent:${type.color}">
     <div class="event-time">
       <span>${esc(ev.start)}</span>
-      <span class="event-dash">to</span>
+      <span class="event-dash">${esc(t('timeRangeTo'))}</span>
       <span>${esc(ev.end)}</span>
     </div>
     <div class="event-body">
       <div class="event-title">${esc(ev.title)}</div>
       ${ev.desc ? `<div class="event-desc">${esc(ev.desc)}</div>` : ''}
       <div class="event-meta">
-        <span class="pill">${type.name}</span>
-        ${clashes.has(ev.id) ? '<span class="pill warn">Time clash</span>' : ''}
+        <span class="pill">${esc(typeName)}</span>
+        ${clashes.has(ev.id) ? `<span class="pill warn">${esc(t('timeClash'))}</span>` : ''}
       </div>
     </div>
   </div>`;
@@ -751,16 +1201,19 @@ function renderSchedule() {
   if (ui.schedDay < 0 || ui.schedDay > 6) ui.schedDay = todayIdx;
 
   /* --- week strip --- */
-  $('#week-strip').innerHTML = WEEKDAYS_SHORT.map((name, i) => {
-    const j = serialToJalali(weekStart + i);
+  $('#week-strip').innerHTML = WEEKDAY_KEYS.map((_, i) => {
+    const daySerial = weekStart + i;
+    const num = settings.calendar === 'gregorian'
+      ? serialToGregorian(daySerial).gd
+      : serialToJalali(daySerial).jd;
     const has = state.events.some(ev => (ev.days || []).includes(i));
     const cls = ['day-pill'];
     if (i === todayIdx) cls.push('is-today');
     if (i === ui.schedDay) cls.push('is-active');
 
     return `<button class="${cls.join(' ')}" data-day="${i}">
-      <span class="day-name">${name}</span>
-      <span class="day-num">${j.jd}</span>
+      <span class="day-name">${esc(weekdayShort(i))}</span>
+      <span class="day-num">${num}</span>
       ${has ? '<span class="dot"></span>' : ''}
     </button>`;
   }).join('');
@@ -769,37 +1222,40 @@ function renderSchedule() {
   const list = $('#sched-list');
 
   if (ui.schedMode === 'day') {
-    const date = serialToJalali(weekStart + ui.schedDay);
     const evs = eventsOnDay(ui.schedDay);
     const clashes = clashIds(evs);
+    const dayName = weekdayName(ui.schedDay);
 
     $('#sched-sub').textContent = evs.length
-      ? `${evs.length} ${evs.length === 1 ? 'activity' : 'activities'} on ${WEEKDAYS[ui.schedDay]}`
-      : `${WEEKDAYS[ui.schedDay]} is free`;
+      ? t(evs.length === 1 ? 'activitiesOn' : 'activitiesOnPlural', { n: evs.length, day: dayName })
+      : t('isFree', { day: dayName });
 
     list.innerHTML = evs.length
       ? `<div class="day-group-head ${ui.schedDay === todayIdx ? 'is-today' : ''}">
-           <b>${WEEKDAYS[ui.schedDay]}</b><span>${jStr(date)}</span>
+           <b>${esc(dayName)}</b><span>${esc(fmtSerial(weekStart + ui.schedDay))}</span>
          </div>` + evs.map(ev => eventCard(ev, clashes)).join('')
-      : emptyState(ICONS.clock, 'Nothing planned', 'This day is free. Tap + to add an activity.');
+      : emptyState(ICONS.clock, t('nothingPlanned'), t('dayFreeText'));
     return;
   }
 
   /* --- week view --- */
-  $('#sched-sub').textContent = 'Your whole week';
+  $('#sched-sub').textContent = t('yourWholeWeek');
 
-  list.innerHTML = WEEKDAYS.map((name, i) => {
+  list.innerHTML = WEEKDAY_KEYS.map((_, i) => {
     const evs = eventsOnDay(i);
     const clashes = clashIds(evs);
-    const date = serialToJalali(weekStart + i);
 
     return `<div class="day-group">
       <div class="day-group-head ${i === todayIdx ? 'is-today' : ''}">
-        <b>${name}</b><span>${jStr(date)}</span>
+        <b>${esc(weekdayName(i))}</b><span>${esc(fmtSerial(weekStart + i))}</span>
       </div>
-      ${evs.length ? evs.map(ev => eventCard(ev, clashes)).join('') : '<div class="free-line">Free day</div>'}
+      ${evs.length ? evs.map(ev => eventCard(ev, clashes)).join('') : `<div class="free-line">${esc(t('freeDay'))}</div>`}
     </div>`;
   }).join('');
+}
+
+function updateSchedModeButton() {
+  $('#btn-sched-mode').textContent = t(ui.schedMode === 'day' ? 'weekBtn' : 'dayBtn');
 }
 
 /* ----------------------------- event sheet ------------------------------ */
@@ -813,7 +1269,7 @@ function openEventSheet(id) {
     type: ev ? ev.type : 'class'
   };
 
-  $('#sheet-event-title').textContent = ev ? 'Edit activity' : 'New activity';
+  $('#sheet-event-title').textContent = t(ev ? 'editActivity' : 'newActivity');
   $('#event-title').value = ev ? ev.title : '';
   $('#event-desc').value = ev ? (ev.desc || '') : '';
   $('#event-start').value = ev ? ev.start : '09:00';
@@ -828,16 +1284,16 @@ function openEventSheet(id) {
 }
 
 function renderDayChips() {
-  $('#event-days').innerHTML = WEEKDAYS_SHORT.map((name, i) =>
-    `<button class="chip ${eventDraft.days.includes(i) ? 'is-active' : ''}" data-day="${i}">${name}</button>`
+  $('#event-days').innerHTML = WEEKDAY_KEYS.map((_, i) =>
+    `<button class="chip ${eventDraft.days.includes(i) ? 'is-active' : ''}" data-day="${i}">${esc(weekdayShort(i))}</button>`
   ).join('');
 }
 
 function renderTypeChips() {
-  $('#event-types').innerHTML = EVENT_TYPES.map(t => {
-    const on = eventDraft.type === t.id;
-    const dot = `<span style="width:9px;height:9px;border-radius:50%;background:${on ? '#fff' : t.color};display:inline-block"></span>`;
-    return `<button class="chip ${on ? 'is-active' : ''}" data-type="${t.id}">${dot}${t.name}</button>`;
+  $('#event-types').innerHTML = EVENT_TYPES.map(tp => {
+    const on = eventDraft.type === tp.id;
+    const dot = `<span style="width:9px;height:9px;border-radius:50%;background:${on ? '#fff' : tp.color};display:inline-block"></span>`;
+    return `<button class="chip ${on ? 'is-active' : ''}" data-type="${tp.id}">${dot}${esc(t(tp.nameKey))}</button>`;
   }).join('');
 }
 
@@ -860,12 +1316,12 @@ $('#event-types').addEventListener('click', e => {
 
 $('#event-save').addEventListener('click', () => {
   const title = $('#event-title').value.trim();
-  if (!title) { toast('Please write a name first.'); return; }
-  if (!eventDraft.days.length) { toast('Pick at least one day.'); return; }
+  if (!title) { toast(t('pleaseWriteName')); return; }
+  if (!eventDraft.days.length) { toast(t('pickAtLeastOneDay')); return; }
 
   const start = $('#event-start').value || '09:00';
   const end = $('#event-end').value || '10:00';
-  if (minutes(end) <= minutes(start)) { toast('The end time must be after the start.'); return; }
+  if (minutes(end) <= minutes(start)) { toast(t('endAfterStart')); return; }
 
   const data = {
     title,
@@ -897,7 +1353,7 @@ $('#event-delete').addEventListener('click', () => {
   const [removed] = state.events.splice(index, 1);
   save();
   renderSchedule();
-  toast('Activity deleted', 'Undo', () => {
+  toast(t('activityDeleted'), t('undo'), () => {
     state.events.splice(index, 0, removed);
     save();
     renderSchedule();
@@ -909,13 +1365,13 @@ $('#week-strip').addEventListener('click', e => {
   if (!btn) return;
   ui.schedDay = +btn.dataset.day;
   ui.schedMode = 'day';
-  $('#btn-sched-mode').textContent = 'Week';
+  updateSchedModeButton();
   renderSchedule();
 });
 
 $('#btn-sched-mode').addEventListener('click', () => {
   ui.schedMode = ui.schedMode === 'day' ? 'week' : 'day';
-  $('#btn-sched-mode').textContent = ui.schedMode === 'day' ? 'Week' : 'Day';
+  updateSchedModeButton();
   renderSchedule();
 });
 
@@ -926,7 +1382,7 @@ $('#sched-list').addEventListener('click', e => {
 
 
 /* =========================================================================
-   8. Notes
+   9. Notes
    ========================================================================= */
 
 let noteDraft = null;
@@ -934,7 +1390,7 @@ let noteTimer = null;
 
 function allTags() {
   const set = new Set();
-  state.notes.forEach(n => (n.tags || []).forEach(t => set.add(t)));
+  state.notes.forEach(n => (n.tags || []).forEach(tag => set.add(tag)));
   return Array.from(set).sort((a, b) => a.localeCompare(b));
 }
 
@@ -964,37 +1420,38 @@ function renderNoteTags() {
   if (!tags.length) { $('#note-tags').innerHTML = ''; return; }
 
   $('#note-tags').innerHTML =
-    `<button class="chip ${ui.noteTag === 'all' ? 'is-active' : ''}" data-tag="all">All</button>` +
-    tags.map(t => `<button class="chip ${ui.noteTag === t ? 'is-active' : ''}" data-tag="${esc(t)}"># ${esc(t)}</button>`).join('');
+    `<button class="chip ${ui.noteTag === 'all' ? 'is-active' : ''}" data-tag="all">${esc(t('filterAll'))}</button>` +
+    tags.map(tag => `<button class="chip ${ui.noteTag === tag ? 'is-active' : ''}" data-tag="${esc(tag)}"># ${esc(tag)}</button>`).join('');
 }
 
 function renderNotes() {
   const list = visibleNotes();
   const pinned = state.notes.filter(n => n.pinned).length;
+  const total = state.notes.length;
 
-  $('#notes-sub').textContent = state.notes.length === 0
-    ? 'Nothing here yet'
-    : `${state.notes.length} ${state.notes.length === 1 ? 'note' : 'notes'}${pinned ? ` · ${pinned} pinned` : ''}`;
+  $('#notes-sub').textContent = total === 0
+    ? t('nothingHereYet')
+    : `${t(total === 1 ? 'noteCountOne' : 'noteCountMany', { n: total })}${pinned ? ` · ${t('pinnedCount', { n: pinned })}` : ''}`;
 
   renderNoteTags();
 
   if (!list.length) {
-    $('#notes-list').innerHTML = state.notes.length === 0
-      ? emptyState(ICONS.note, 'No notes yet', 'Tap + to write your first note.')
-      : emptyState(ICONS.note, 'Nothing here', 'No note matches your search.');
+    $('#notes-list').innerHTML = total === 0
+      ? emptyState(ICONS.note, t('noNotesTitle'), t('noNotesText'))
+      : emptyState(ICONS.note, t('nothingHere'), t('noNoteMatch'));
     return;
   }
 
   $('#notes-list').innerHTML = list.map(n => {
     const text = (n.content || '').trim();
-    const tags = (n.tags || []).map(t => `<span class="tag"># ${esc(t)}</span>`).join('');
-    const when = jStr(timeToJalali(n.updatedAt || n.createdAt));
+    const tags = (n.tags || []).map(tag => `<span class="tag"># ${esc(tag)}</span>`).join('');
+    const when = fmtSerial(timeToSerial(n.updatedAt || n.createdAt));
 
     return `<div class="card note" data-id="${n.id}">
       <div class="note-head">
-        <div class="note-title ${n.title ? '' : 'is-untitled'}">${esc(cut(n.title || 'Untitled', 60))}</div>
+        <div class="note-title ${n.title ? '' : 'is-untitled'}">${esc(cut(n.title || t('untitled'), 60))}</div>
         <button class="pin-btn ${n.pinned ? 'is-on' : ''}" data-pin="${n.id}"
-                aria-label="${n.pinned ? 'Unpin note' : 'Pin note'}">${ICONS.star}</button>
+                aria-label="${esc(t(n.pinned ? 'unpinNote' : 'pinNote'))}">${ICONS.star}</button>
       </div>
       ${text ? `<div class="note-text">${esc(cut(text, 220))}</div>` : ''}
       <div class="note-foot">
@@ -1014,7 +1471,7 @@ function openNoteSheet(id) {
     ? Object.assign({}, note)
     : { id: null, title: '', content: '', tags: [], pinned: false, createdAt: null, updatedAt: null };
 
-  $('#sheet-note-title').textContent = note ? 'Edit note' : 'New note';
+  $('#sheet-note-title').textContent = t(note ? 'editNote' : 'newNote');
   $('#note-title').value = note ? (note.title || '') : '';
   $('#note-content').value = note ? (note.content || '') : '';
   $('#note-tags-input').value = (note && Array.isArray(note.tags) ? note.tags : []).join(', ');
@@ -1027,17 +1484,21 @@ function openNoteSheet(id) {
 }
 
 function updatePinButton() {
-  $('#note-pin').classList.toggle('is-on', !!(noteDraft && noteDraft.pinned));
+  const on = !!(noteDraft && noteDraft.pinned);
+  const btn = $('#note-pin');
+  btn.classList.toggle('is-on', on);
+  btn.setAttribute('aria-label', t(on ? 'unpinNote' : 'pinNote'));
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 
 function readTags(text) {
   return text.split(',')
-    .map(t => t.trim().replace(/^#/, ''))
+    .map(tag => tag.trim().replace(/^#/, ''))
     .filter(Boolean)
     .slice(0, 6);
 }
 
-/** Save the open note. Empty notes are simply thrown away. */
+/** Save the open note. A brand-new empty note is simply thrown away. */
 function saveNoteDraft() {
   if (!noteDraft) return;
 
@@ -1046,7 +1507,8 @@ function saveNoteDraft() {
   const tags = readTags($('#note-tags-input').value);
 
   // Only a brand-new note with nothing in it is thrown away.
-  // An existing note must still save when the user clears all of its text.
+  // An existing note must still save when the user clears all of its text,
+  // and a pinned note is worth keeping even without any text.
   if (!noteDraft.id && !title && !content && !tags.length && !noteDraft.pinned) return;
 
   const now = Date.now();
@@ -1069,7 +1531,7 @@ function saveNoteDraft() {
 
   save();
   renderNotes();
-  flashSaved('Saved');
+  flashSaved(t('saved'));
 }
 
 function flushNoteSave() {
@@ -1122,7 +1584,7 @@ $('#note-delete').addEventListener('click', () => {
   const [removed] = state.notes.splice(index, 1);
   save();
   renderNotes();
-  toast('Note deleted', 'Undo', () => {
+  toast(t('noteDeleted'), t('undo'), () => {
     state.notes.splice(index, 0, removed);
     save();
     renderNotes();
@@ -1155,19 +1617,37 @@ $('#note-tags').addEventListener('click', e => {
   renderNotes();
 });
 
-
 /* =========================================================================
-   9. Date picker (Jalali)
+   10. Date picker (Jalali or Gregorian, follows the calendar in Settings)
    ========================================================================= */
 
-let picker = { jy: 1405, jm: 1, mode: 'month', value: '' };
+let picker = { y: 1405, m: 1, mode: 'month', value: '', cal: 'jalali' };
+
+/** Serial day number of a date in the picker's calendar. */
+function pickerSerial(y, m, d, cal) {
+  return cal === 'gregorian' ? gToSerial(y, m, d) : jToSerial(y, m, d);
+}
+
+function pickerDays(y, m, cal) {
+  return cal === 'gregorian' ? gDaysInMonth(y, m) : jDaysInMonth(y, m);
+}
 
 function openPicker(value) {
-  const current = jParse(value);
-  const base = current !== null ? serialToJalali(current) : serialToJalali(todaySerial());
+  const current = jParse(value);                    // saved dates are always Jalali text
+  const base = current !== null ? current : todaySerial();
+  const cal = settings.calendar;
 
-  picker.jy = base.jy;
-  picker.jm = base.jm;
+  if (cal === 'gregorian') {
+    const g = serialToGregorian(base);
+    picker.y = g.gy;
+    picker.m = g.gm;
+  } else {
+    const j = serialToJalali(base);
+    picker.y = j.jy;
+    picker.m = j.jm;
+  }
+
+  picker.cal = cal;
   picker.mode = 'month';
   picker.value = value || '';
 
@@ -1184,14 +1664,16 @@ function closePicker() {
 
 function drawPicker() {
   const panel = $('#todo-picker');
-  const todayJ = serialToJalali(todaySerial());
+  const cal = picker.cal;
+  const today = todaySerial();
+  const picked = jParse(picker.value);
 
   const head = `<div class="picker-head">
-    <button class="picker-nav" data-picker="prev" aria-label="Back">
+    <button class="picker-nav" data-picker="prev" aria-label="${esc(t('back'))}">
       <svg class="ic sm" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>
     </button>
-    <button class="picker-label" data-picker="zoom">${picker.jy}/${pad2(picker.jm)}</button>
-    <button class="picker-nav" data-picker="next" aria-label="Next">
+    <button class="picker-label" data-picker="zoom">${picker.y}/${pad2(picker.m)}</button>
+    <button class="picker-nav" data-picker="next" aria-label="${esc(t('pickerNext'))}">
       <svg class="ic sm" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg>
     </button>
   </div>`;
@@ -1199,21 +1681,22 @@ function drawPicker() {
   let body;
 
   if (picker.mode === 'year') {
-    const first = picker.jy - 6;
+    const first = picker.y - 6;
     body = `<div class="picker-grid year-grid">` +
       Array.from({ length: 12 }, (_, i) => first + i).map(y =>
-        `<button class="pk-year ${y === picker.jy ? 'is-selected' : ''}" data-picker="year" data-year="${y}">${y}</button>`
+        `<button class="pk-year ${y === picker.y ? 'is-selected' : ''}" data-picker="year" data-year="${y}">${y}</button>`
       ).join('') + `</div>`;
   } else {
-    const total = jDaysInMonth(picker.jy, picker.jm);
-    const offset = serialWeekday(jToSerial(picker.jy, picker.jm, 1));
+    const total = pickerDays(picker.y, picker.m, cal);
+    const offset = serialWeekday(pickerSerial(picker.y, picker.m, 1, cal));
 
-    let cells = WEEKDAYS_SHORT.map(n => `<div class="pk-wd">${n.slice(0, 2)}</div>`).join('');
+    let cells = WEEKDAY_KEYS.map((_, i) => `<div class="pk-wd">${esc(weekdayShort(i))}</div>`).join('');
     cells += Array.from({ length: offset }, () => '<div class="pk-empty"></div>').join('');
 
     for (let d = 1; d <= total; d++) {
-      const isToday = picker.jy === todayJ.jy && picker.jm === todayJ.jm && d === todayJ.jd;
-      const isPicked = picker.value === jStr({ jy: picker.jy, jm: picker.jm, jd: d });
+      const serial = pickerSerial(picker.y, picker.m, d, cal);
+      const isToday = serial === today;
+      const isPicked = picked !== null && serial === picked;
       cells += `<button class="pk-day ${isToday ? 'is-today' : ''} ${isPicked ? 'is-selected' : ''}"
                         data-picker="day" data-day="${d}">${d}</button>`;
     }
@@ -1222,8 +1705,8 @@ function drawPicker() {
   }
 
   const foot = `<div class="picker-foot">
-    <button class="btn ghost sm" data-picker="today">Today</button>
-    <button class="btn ghost sm" data-picker="clear">No date</button>
+    <button class="btn ghost sm" data-picker="today">${esc(t('today'))}</button>
+    <button class="btn ghost sm" data-picker="clear">${esc(t('noDate'))}</button>
   </div>`;
 
   panel.innerHTML = head + body + foot;
@@ -1237,11 +1720,11 @@ $('#todo-picker').addEventListener('click', e => {
   if (action === 'prev' || action === 'next') {
     const step = action === 'next' ? 1 : -1;
     if (picker.mode === 'year') {
-      picker.jy += step * 12;
+      picker.y += step * 12;
     } else {
-      picker.jm += step;
-      if (picker.jm > 12) { picker.jm = 1; picker.jy++; }
-      if (picker.jm < 1) { picker.jm = 12; picker.jy--; }
+      picker.m += step;
+      if (picker.m > 12) { picker.m = 1; picker.y++; }
+      if (picker.m < 1) { picker.m = 12; picker.y--; }
     }
     drawPicker();
     return;
@@ -1254,14 +1737,15 @@ $('#todo-picker').addEventListener('click', e => {
   }
 
   if (action === 'year') {
-    picker.jy = +btn.dataset.year;
+    picker.y = +btn.dataset.year;
     picker.mode = 'month';
     drawPicker();
     return;
   }
 
   if (action === 'day') {
-    todoDraft.date = jStr({ jy: picker.jy, jm: picker.jm, jd: +btn.dataset.day });
+    const serial = pickerSerial(picker.y, picker.m, +btn.dataset.day, picker.cal);
+    todoDraft.date = jStr(serialToJalali(serial));   // stored dates are always Jalali text
     updateDateButton();
     closePicker();
     return;
@@ -1283,13 +1767,89 @@ $('#todo-picker').addEventListener('click', e => {
 
 
 /* =========================================================================
-   10. Views, shortcuts and start up
+   11. Settings page
    ========================================================================= */
 
+function applyStaticText() {
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+}
+
+function syncSettingsButtons() {
+  $$('#set-calendar [data-calendar]').forEach(b => b.classList.toggle('is-active', b.dataset.calendar === settings.calendar));
+  $$('#set-language [data-lang]').forEach(b => b.classList.toggle('is-active', b.dataset.lang === settings.lang));
+  $$('#set-theme [data-theme-choice]').forEach(b => b.classList.toggle('is-active', b.dataset.themeChoice === settings.theme));
+}
+
+function applySettings() {
+  document.documentElement.lang = settings.lang;
+  document.documentElement.dataset.theme = settings.theme;
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', settings.theme === 'light' ? '#f4f6fb' : '#08080a');
+
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute('content', t('metaDescription'));
+
+  applyStaticText();
+  syncSettingsButtons();
+}
+
+function updateTodayPill() {
+  const today = todaySerial();
+  $('#today-pill').textContent = `${weekdayShort(serialWeekday(today))} · ${fmtSerial(today)}`;
+}
+
+function renderAll() {
+  updateTodayPill();
+  updateSchedModeButton();
+  renderTodos();
+  renderSchedule();
+  renderNotes();
+}
+
+/* settings page events */
+$('#set-calendar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-calendar]');
+  if (!btn) return;
+  settings.calendar = btn.dataset.calendar === 'gregorian' ? 'gregorian' : 'jalali';
+  saveSettings();
+  applySettings();
+  renderAll();
+});
+
+$('#set-language').addEventListener('click', e => {
+  const btn = e.target.closest('[data-lang]');
+  if (!btn) return;
+  settings.lang = btn.dataset.lang === 'de' ? 'de' : 'en';
+  saveSettings();
+  applySettings();
+  renderAll();
+});
+
+$('#set-theme').addEventListener('click', e => {
+  const btn = e.target.closest('[data-theme-choice]');
+  if (!btn) return;
+  settings.theme = btn.dataset.themeChoice === 'light' ? 'light' : 'dark';
+  saveSettings();
+  applySettings();
+  renderAll();
+});
+
+
+/* =========================================================================
+   12. Views, shortcuts and start up
+   ========================================================================= */
+
+let previousView = 'todo';
+
 function switchView(name) {
+  if (name === 'settings' && ui.view !== 'settings') previousView = ui.view;
   ui.view = name;
   $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + name));
-  $$('.tab').forEach(t => t.classList.toggle('is-active', t.dataset.view === name));
+  $$('.tab').forEach(tab => tab.classList.toggle('is-active', tab.dataset.view === name));
+  document.body.classList.toggle('view-settings', name === 'settings');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   if (name === 'todo') renderTodos();
@@ -1299,10 +1859,13 @@ function switchView(name) {
 
 $$('.tab').forEach(tab => tab.addEventListener('click', () => switchView(tab.dataset.view)));
 
+$('#btn-settings').addEventListener('click', () => switchView('settings'));
+$('#btn-settings-back').addEventListener('click', () => switchView(previousView || 'todo'));
+
 $('#fab').addEventListener('click', () => {
   if (ui.view === 'todo') openTodoSheet(null);
   else if (ui.view === 'schedule') openEventSheet(null);
-  else openNoteSheet(null);
+  else if (ui.view === 'notes') openNoteSheet(null);
 });
 
 /* close buttons, backdrop and the Escape key */
@@ -1318,15 +1881,12 @@ document.addEventListener('keydown', e => {
 function start() {
   ui.schedDay = serialWeekday(todaySerial());
 
-  const today = serialToJalali(todaySerial());
-  $('#today-pill').textContent = `${WEEKDAYS_SHORT[serialWeekday(todaySerial())]} · ${jStr(today)}`;
+  applySettings();
 
   $('#todo-sort').value = ui.todoSort;
   $('#note-sort').value = ui.noteSort;
 
-  renderTodos();
-  renderSchedule();
-  renderNotes();
+  renderAll();
   save();
 }
 
