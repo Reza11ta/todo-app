@@ -30,3 +30,13 @@ Everything is stored only on your device in `localStorage`: the items under `mys
 | `manifest.json` | Web app manifest so it can be installed |
 | `service-worker.js` | Offline cache |
 | `icons/` | App icons |
+| `android/` | Android WebView wrapper used to build the APK |
+| `.github/workflows/android-apk.yml` | Builds and publishes the APK on `v*` tags |
+
+## Android app (APK)
+
+A ready-to-install Android build is on the [Releases](https://github.com/Reza11ta/todo-app/releases/latest) page. Download `my-space-*.apk`, open it on the phone and allow installing apps from this source.
+
+The Android app is a small WebView wrapper around the same web files in this repository. Everything is bundled inside the APK, it asks for no permissions and it works fully offline. Its source is in `android/`.
+
+To build a new APK, push a new `v*` tag (for example `v1.0.1`): the "Build Android APK" GitHub Action compiles, signs and attaches it to a GitHub Release. Locally, with an Android SDK installed, run `bash android/build.sh`.

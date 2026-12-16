@@ -1,0 +1,3 @@
+# Android build output and generated assets
+android/build/
+android/assets/
