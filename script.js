@@ -1045,7 +1045,9 @@ function saveNoteDraft() {
   const content = $('#note-content').value.trim();
   const tags = readTags($('#note-tags-input').value);
 
-  if (!title && !content && !tags.length) return;
+  // Only a brand-new note with nothing in it is thrown away.
+  // An existing note must still save when the user clears all of its text.
+  if (!noteDraft.id && !title && !content && !tags.length) return;
 
   const now = Date.now();
 
