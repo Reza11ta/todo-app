@@ -8,7 +8,7 @@
    events and notes stay in localStorage where the app already keeps them.
    ========================================================================= */
 
-const CACHE_NAME = 'my-space-v1';
+const CACHE_NAME = 'my-space-v2';
 
 /* Every file the app needs in order to start. */
 const APP_FILES = [
