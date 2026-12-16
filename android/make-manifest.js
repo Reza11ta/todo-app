@@ -17,6 +17,7 @@ const NS_ANDROID = 'http://schemas.android.com/apk/res/android';
 const ATTR_IDS = {
   theme: 0x01010000,
   label: 0x01010001,
+  icon: 0x01010002,
   name: 0x01010003,
   exported: 0x01010010,
   launchMode: 0x0101001d,
@@ -28,7 +29,8 @@ const ATTR_IDS = {
   targetSdkVersion: 0x01010270,
   allowBackup: 0x01010280,
   hardwareAccelerated: 0x010102d3,
-  supportsRtl: 0x010103af
+  supportsRtl: 0x010103af,
+  roundIcon: 0x0101052c
 };
 
 const THEME_MATERIAL_NO_ACTION_BAR = 0x0103022e;   // android:style/Theme.Material.NoActionBar
@@ -53,6 +55,8 @@ const tree = {
     ] },
     { name: 'application', attrs: [
       { name: 'label', ns: true, val: str('My Space') },
+      { name: 'icon', ns: true, val: ref(0x7f010000) },
+      { name: 'roundIcon', ns: true, val: ref(0x7f010000) },
       { name: 'allowBackup', ns: true, val: bool(true) },
       { name: 'hardwareAccelerated', ns: true, val: bool(true) },
       { name: 'supportsRtl', ns: true, val: bool(true) },

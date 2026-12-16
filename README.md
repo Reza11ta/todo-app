@@ -30,8 +30,7 @@ Everything is stored only on your device in `localStorage`: the items under `mys
 | `manifest.json` | Web app manifest so it can be installed |
 | `service-worker.js` | Offline cache |
 | `icons/` | App icons |
-| `android/` | Android WebView wrapper used to build the APK |
-| `.github/workflows/android-apk.yml` | Builds and publishes the APK on `v*` tags |
+| `android/` | Android WebView wrapper (source, manifest and icon resources for the APK) |
 
 ## Android app (APK)
 
@@ -39,4 +38,4 @@ A ready-to-install Android build is on the [Releases](https://github.com/Reza11t
 
 The Android app is a small WebView wrapper around the same web files in this repository. Everything is bundled inside the APK, it asks for no permissions and it works fully offline. Its source is in `android/`.
 
-To build a new APK, push a new `v*` tag (for example `v1.0.1`): the "Build Android APK" GitHub Action compiles, signs and attaches it to a GitHub Release. Locally, with an Android SDK installed, run `bash android/build.sh`.
+The APK is built without Android Studio: compile `MainActivity.java` with `javac`, convert the classes to `classes.dex` with `d8` from R8, generate `AndroidManifest.xml` and `resources.arsc` with `node android/make-manifest.js` and `node android/make-resources.js`, zip them together with `res/` and `assets/www/`, and sign the zip with `apksig`.
