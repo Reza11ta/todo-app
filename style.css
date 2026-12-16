@@ -334,6 +334,10 @@ h1, h2, h3, h4, p { margin: 0; }
 .pin-btn.is-on { color: var(--red); }
 .pin-btn.is-on .ic { fill: currentColor; }
 
+/* the star button inside the note sheet */
+#note-pin.is-on { color: var(--red); border-color: rgba(255,46,66,.4); background: var(--red-soft); }
+#note-pin.is-on .ic { fill: currentColor; }
+
 .tag {
   font-size: 11px; font-weight: 600; color: var(--muted);
   background: var(--surface-2); border: 1px solid var(--line);
