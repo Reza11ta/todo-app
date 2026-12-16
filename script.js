@@ -1047,7 +1047,7 @@ function saveNoteDraft() {
 
   // Only a brand-new note with nothing in it is thrown away.
   // An existing note must still save when the user clears all of its text.
-  if (!noteDraft.id && !title && !content && !tags.length) return;
+  if (!noteDraft.id && !title && !content && !tags.length && !noteDraft.pinned) return;
 
   const now = Date.now();
 
@@ -1099,7 +1099,10 @@ $('#note-pin').addEventListener('click', () => {
   if (!noteDraft) return;
   noteDraft.pinned = !noteDraft.pinned;
   updatePinButton();
-  if (noteDraft.id) saveNoteDraft(); else scheduleNoteSave();
+  // A pinned note is worth keeping even without text, so save it right away.
+  clearTimeout(noteTimer);
+  noteTimer = null;
+  saveNoteDraft();
 });
 
 $('#note-done').addEventListener('click', () => {
