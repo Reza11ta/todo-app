@@ -35,7 +35,7 @@ Everything is stored only on your device in `localStorage`: the items under `mys
 
 ## Android app (APK)
 
-A ready-to-install Android build is on the [Releases](https://github.com/Reza11ta/todo-app/releases/latest) page. Download `my-space-*.apk`, open it on the phone and allow installing apps from this source.
+A ready-to-install Android build is on the [Releases](https://github.com/Reza11ta/todo-app/releases/latest) page. Download `my-space-*.apk`, open it on the phone and allow installing apps from this source. Direct link: [my-space-1.0.0.apk](https://github.com/Reza11ta/todo-app/releases/download/v1.0.0/my-space-1.0.0.apk).
 
 The Android app is a small WebView wrapper around the same web files in this repository. Everything is bundled inside the APK, it asks for no permissions and it works fully offline. Its source is in `android/`.
 
