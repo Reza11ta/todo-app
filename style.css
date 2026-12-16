@@ -759,3 +759,19 @@ body.view-settings .main { padding-bottom: calc(48px + var(--safe-b)); }
     scroll-behavior: auto !important;
   }
 }
+/* made-by credit at the bottom of the settings page */
+.credit {
+  margin-top: 22px;
+  padding: 18px 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.credit-link {
+  color: var(--red);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.credit-link:active { opacity: .7; }

@@ -214,6 +214,7 @@ const STRINGS = {
     themeDesc: 'Choose the colors of the app',
     themeDark: 'Black & red',
     themeLight: 'White & blue',
+    creditPrefix: 'Made with ☕ by',
 
     seedWork: 'Work',
     seedPersonal: 'Personal',
@@ -395,6 +396,7 @@ const STRINGS = {
     themeDesc: 'Wähle die Farben der App',
     themeDark: 'Schwarz & Rot',
     themeLight: 'Weiß & Blau',
+    creditPrefix: 'Mit ☕ gemacht von',
 
     seedWork: 'Arbeit',
     seedPersonal: 'Persönlich',
